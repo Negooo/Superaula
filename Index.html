@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Pentest Avançado - Versão Máxima (Para Márcia Lopes)</title>
+    <style>
+        /* CSS Otimizado para Leitura e Hierarquia */
+        :root {
+            --primary-color: #8B0000; /* Vermelho Escuro - Força */
+            --secondary-color: #fcebeb;
+            --text-color: #333;
+            --header-bg: #222;
+            --quiz-bg: #e0f7fa;
+            --flashcard-bg: #fffde7;
+            --detail-bg: #f4f4f9;
+            --tecnica-bg: #ffe0b2; /* Laranja Claro para Detalhes de Protocolo */
+            --accent-color: #007bff; /* Azul para links e destaque */
+            --border-color: #ddd;
+            --shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            color: var(--text-color);
+        }
+
+        header {
+            background: var(--header-bg);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.8em;
+            font-weight: 700;
+        }
+
+        header p {
+            margin-top: 10px;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        nav {
+            background-color: #f8f8f8;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 10px 0;
+            margin: 0;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        nav ul li {
+            display: inline-block;
+            margin: 0;
+        }
+
+        nav ul li a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            display: block;
+            font-size: 1rem;
+        }
+
+        nav ul li a:hover,
+        nav ul li a:focus {
+            color: white;
+            background-color: var(--primary-color);
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        section {
+            padding: 40px 5%;
+            margin-bottom: 30px;
+            background-color: white;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 30px 10px;
+            }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 40px;
+            font-size: 1.6em;
+            border-left: 5px solid #ccc;
+            padding-left: 10px;
+            font-weight: 600;
+        }
+
+        h4 {
+            color: var(--primary-color);
+            margin-top: 25px;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .defesa,
+        .quiz-section,
+        .flashcards-section,
+        .detail-box,
+        .tecnica-box {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .defesa {
+            background: #e6f7ff;
+            border-left: 6px solid #008080;
+        }
+
+        .detail-box {
+            background: var(--detail-bg);
+            border-left: 4px solid #5a5a5a;
+            font-style: italic;
+        }
+
+        .tecnica-box {
+            background: var(--tecnica-bg);
+            border-left: 6px solid #ff9800;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .quiz-section {
+            background: var(--quiz-bg);
+            border: 1px solid #b2ebf2;
+        }
+
+        .flashcards-section {
+            background: var(--flashcard-bg);
+            border: 1px solid #fff59d;
+        }
+
+        .exemplo {
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            margin-top: 15px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            border-radius: 4px;
+        }
+
+        .flashcard {
+            background-color: white;
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fafafa;
+        }
+
+        .flashcard-resposta {
+            display: none;
+            margin-top: 10px;
+            color: var(--primary-color);
+            font-weight: bold;
+            padding: 10px;
+            background: #fffbea;
+            border: 1px solid #ffe082;
+            border-radius: 4px;
+        }
+
+        .flashcard-resposta::before {
+            content: "💡 ";
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: var(--header-bg);
+            color: white;
+            margin-top: 50px;
+            font-size: 0.9rem;
+        }
+
+        /* Acessibilidade */
+        :focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        /* Mobile First */
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2em;
+            }
+            h3 {
+                font-size: 1.4em;
+            }
+            h4 {
+                font-size: 1.2em;
+            }
+            nav ul li a {
+                font-size: 0.9rem;
+                padding: 6px 10px;
+            }
+            .flashcard {
+                padding: 12px;
+            }
+            .tecnica-box {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Ícones de seta nos flashcards */
+        .flashcard::after {
+            content: "→";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .flashcard:hover::after {
+            color: var(--primary-color);
+        }
+
+        /* Animação suave ao mostrar resposta */
+        .flashcard-resposta.show {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilo para links internos */
+        a[href^="#"] {
+            color: var(--accent-color);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        a[href^="#"]:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        /* Botão de voltar ao topo */
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            text-decoration: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .back-to-top:hover {
+            background: #6d0000;
+            transform: scale(1.1);
+        }
+
+        .back-to-top::before {
+            content: "↑";
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        function toggleFlashcard(card) {
+            const resposta = card.querySelector('.flashcard-resposta');
+            if (resposta.style.display === "none" || resposta.style.display === "") {
+                resposta.style.display = "block";
+                resposta.classList.add('show');
+            } else {
+                resposta.style.display = "none";
+                resposta.classList.remove('show');
+            }
+        }
+
+        // Função para rolar suavemente até uma seção
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                window.scrollTo({
+                    top: targetSection.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Botão "Voltar ao topo"
+        window.addEventListener('scroll', function() {
+            const backToTopButton = document.querySelector('.back-to-top');
+            if (window.pageYOffset > 300) {
+                backToTopButton.style.opacity = 1;
+                backToTopButton.style.pointerEvents = 'auto';
+            } else {
+                backToTopButton.style.opacity = 0;
+                backToTopButton.style.pointerEvents = 'none';
+            }
+        });
+
+        // Inicializar todos os flashcards com eventos de clique
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashcards = document.querySelectorAll('.flashcard');
+            flashcards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleFlashcard(this);
+                });
+            });
+
+            // Adicionar botão "Voltar ao topo"
+            const backToTop = document.createElement('a');
+            backToTop.href = '#';
+            backToTop.className = 'back-to-top';
+            backToTop.setAttribute('aria-label', 'Voltar ao topo');
+            backToTop.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            document.body.appendChild(backToTop);
+
+            // Foco inicial no conteúdo
+            document.querySelector('main')?.focus();
+        });
+    </script>
+</head>
+<body>
+
+    <header>
+        <h1>📚 Curso de Pentest Avançado: Versão Máxima (Para Márcia Lopes)</h1>
+        <p>Análise de Protocolo, Evasão e Defesa Estrutural em Segurança Cibernética.</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#ad">Active Directory</a></li>
+            <li><a href="#infra">Infra. Avançada</a></li>
+            <li><a href="#cloud">Nuvem</a></li>
+            <li><a href="#devsecops">DevSecOps</a></li>
+        </ul>
+    </nav>
+
+    <main id="main" tabindex="-1">
+
+    <section id="ad">
+        <h2>Módulo 1: Active Directory - A Dominação da Identidade 🔐</h2>
+        <p>O foco é a exploração das relações de confiança e dos protocolos Kerberos e NTLM para obter domínio de identidade.</p>
+        
+        <hr>
+
+        <h3>1.1 - Ataques Kerberoasting: O Protocolo, o Hash e a Quebra Offline</h3>
+
+        <h4>Explicação Detalhada: A Cifra do Service Principal Name (SPN)</h4>
+        <p>Este ataque explora uma característica do Kerberos: a confiança é baseada na criptografia do hash da senha do serviço.</p>
+        <div class="tecnica-box">
+            <p><strong>Nível Protocolo: RC4 vs. AES e TGS Structure</strong></p>
+            <p>O atacante prefere forçar o KDC a responder com o hash usando criptografia **RC4-HMAC (Type 23)**, que é computacionalmente mais rápido de quebrar que o AES. O TGS é criptografado com a chave do serviço, e o atacante isola o *encrypted part* para quebrar o hash NTLM contido. O sucesso do ataque é inversamente proporcional à entropia da senha da conta de serviço.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**Prevenir RC4-HMAC:** Configurar Contas de Serviço para **desabilitar explicitamente** o suporte a criptografia RC4 via GPO ou atributos.</li>
+                <li>**gMSA (Group Managed Service Accounts):** Elimina a possibilidade, pois o AD gerencia senhas complexas AES de 256 bits, rotacionadas automaticamente.</li>
+                <li>**Monitoramento Heurístico (Event ID 4769):** Implementar alertas no SIEM para detetar padrões anormais de requisição de tickets para **múltiplos SPNs diferentes** a partir de um único host em um curto espaço de tempo (varredura).</li>
+            </ul>
+        </div>
+        
+        <hr>
+
+        <h3>1.2 - Golden Ticket: Fraude de Identidade Máxima</h3>
+
+        <h4>Explicação Detalhada: KDC Fora de Sessão e Atributos PAC</h4>
+        <p>O ataque mais devastador, garantindo persistência sem a necessidade de senha legítima, baseado na manipulação do hash KRBTGT.</p>
+        <div class="tecnica-box">
+            <p><strong>Nível Protocolo: Manipulação do PAC</strong></p>
+            <p>O atacante, após extrair o hash KRBTGT (o segredo de assinatura do AD), forja o TGT. Ele manipula o **Privilege Attribute Certificate (PAC)** dentro do TGT, inserindo o **RID 512 (Domain Admins)** e definindo o *lifetime* do ticket para anos. O Mimikatz injeta este ticket na memória (técnica **Pass-the-Ticket - PtT**), e ele é aceito por qualquer DC no domínio.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**Proteção de LSASS:** Utilizar **Credential Guard** (VBS) e **LSA Protection** para proteger o processo LSASS contra injeções e extrações de hash.</li>
+                <li>**Ciclo de Redefinição do KRBTGT:** Procedimento crítico: redefinir o hash **duas vezes** para garantir que todos os tickets antigos e em cache sejam invalidados.</li>
+                <li>**Restrição Rigorosa do Tier 0:** Aplicar o **Modelo de Tiering** estritamente; contas de administração de DC nunca devem ser usadas em máquinas de Tier 1 ou 2.</li>
+            </ul>
+        </div>
+        
+        <hr>
+
+        <h3>1.3 - Silver Ticket: Acesso Furtivo a Serviço Específico</h3>
+
+        <h4>Explicação Detalhada: A Quebra do Isolamento do Serviço</h4>
+        <p>Ataque lateral que ignora o DC para autenticação, focando na chave da máquina alvo.</p>
+        <div class="tecnica-box">
+            <p><strong>Mecanismo de Validação Local</strong></p>
+            <p>O atacante precisa do hash NTLM da conta da máquina alvo (ex: `SQL_SERVER$`). Ele forja um Ticket de Serviço (ST) assinado com o SPN do serviço e o hash da máquina. O servidor de aplicação (que possui esse hash) valida o ticket **localmente**, sem consultar o DC. O atacante ganha acesso total a esse serviço com baixíssimo rastro de log centralizado.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**LAPS (Local Administrator Password Solution):** Solução essencial que randomiza e rotaciona as senhas do administrador local, dificultando a extração do hash da máquina.</li>
+                <li>**Firewall de Host:** Implementar regras rígidas de firewall de host para limitar o tráfego Kerberos (porta 88/TCP/UDP) apenas ao necessário e bloquear comunicações laterais inesperadas.</li>
+            </ul>
+        </div>
+        
+        <hr>
+
+        <h3>1.4 - BloodHound para Análise de AD: Mapeamento da Rota de Ataque</h3>
+
+        <h4>Explicação Detalhada: Grafos, Arestas e Caminhos de Ataque</h4>
+        <p>Ferramenta de inteligência que usa a Teoria dos Grafos para mapear e visualizar o caminho mais eficiente para a dominação do domínio.</p>
+        <div class="detail-box">
+            <p><strong>Análise de Arestas:</strong> O BloodHound identifica "arestas" como relações de confiança ou permissões (ex: "AdminTo", "CanRDP", "GenericWrite"). O Blue Team deve usar esta visualização para **remover as arestas** mais críticas, que ligam usuários comuns (baixo privilégio) a entidades de alto privilégio (Domain Admins).</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**BlueHound Proativo:** Executar varreduras contínuas (semanais ou diárias) e automatizar a correção de permissões excessivas para eliminar as rotas mais curtas.</li>
+                <li>**Auditoria de Sessões:** Mapear e eliminar sessões de login de administradores em máquinas de usuários comuns (Lateral Movement), bloqueando o risco de "Pass-the-Hash" (PtH) e "Overpass-the-Hash" (OtH).</li>
+            </ul>
+        </div>
+        
+        <hr>
+        
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 1: Active Directory</h3>
+            <ol>
+                <li>O Kerberoasting explora qual protocolo de autenticação?</li>
+                <li>Qual algoritmo de criptografia é preferido pelos atacantes no Kerberoasting por ser mais fraco?</li>
+                <li>Além do hash KRBTGT, qual outro identificador é crucial para forjar um Golden Ticket?</li>
+                <li>Qual atributo dentro do TGT é manipulado para conceder privilégios de administrador?</li>
+                <li>Qual é a principal defesa contra o Silver Ticket que randomiza senhas?</li>
+                <li>O que é a técnica **PtT** (Pass-the-Ticket)?</li>
+                <li>Qual tipo de conta de serviço o AD gera automaticamente para mitigar o Kerberoasting?</li>
+                <li>O que o **Credential Guard** faz para proteger o LSASS?</li>
+                <li>Qual ferramenta de segurança utiliza a Teoria dos Grafos para mapear o AD?</li>
+                <li>Qual é o objetivo do **Modelo de Tiering**?</li>
+            </ol>
+        </div>
+
+        <div class="flashcards-section">
+            <h3>🧠 Flashcards Módulo 1: Termos Chave</h3>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é o KRBTGT?
+                <div class="flashcard-resposta">**Resposta:** A conta mestra que assina todos os tickets Kerberos no domínio. Se comprometida, permite o Golden Ticket.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual o hash essencial para o Silver Ticket?
+                <div class="flashcard-resposta">**Resposta:** O hash NTLM da conta da **máquina alvo** (ex: `SERVER$`).</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Kerberoasting é um ataque online ou offline?
+                <div class="flashcard-resposta">**Resposta:** Offline. A quebra do hash é feita fora da rede da vítima para evitar detecção.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **PtT**?
+                <div class="flashcard-resposta">**Resposta:** Pass-the-Ticket. Técnica de injeção de um ticket Kerberos forjado na sessão do atacante.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que o **Tiering Model** protege?
+                <div class="flashcard-resposta">**Resposta:** Isola os ativos mais críticos (Tier 0) das áreas de risco mais alto (Tier 1 e 2).</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é um **SPN**?
+                <div class="flashcard-resposta">**Resposta:** Service Principal Name. O identificador único de uma Conta de Serviço para o Kerberos.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que o Silver Ticket ignora?
+                <div class="flashcard-resposta">**Resposta:** O KDC (Key Distribution Center), pois a validação é local no servidor de destino.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Como o BloodHound coleta dados?
+                <div class="flashcard-resposta">**Resposta:** Executando consultas no AD e na máquina local para mapear usuários, grupos e sessões.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que a sigla PAC representa no TGT?
+                <div class="flashcard-resposta">**Resposta:** Privilege Attribute Certificate. Contém as informações de autorização e grupos de segurança.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual a defesa do Windows que usa virtualização para proteger credenciais?
+                <div class="flashcard-resposta">**Resposta:** Credential Guard.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="infra">
+        <h2>Módulo 2: Infraestrutura Avançada (Wireless e Mobile) 🌐</h2>
+        <hr>
+
+        <h3>2.1 - Pentest em Redes Sem Fio Corporativas (802.1X/RADIUS)</h3>
+
+        <h4>Ataque Detalhado: Evil Twin e o Hash MSCHAPv2</h4>
+        <p>O foco é no ataque ao processo de autenticação **802.1X (EAP)**, que usa um servidor RADIUS.</p>
+        <div class="tecnica-box">
+            <p><strong>Nível Protocolo: EAP e Validação Mútua</strong></p>
+            <p>O ataque **Evil Twin** se aproveita da ausência de **Validação Mútua** no EAP. O cliente (dispositivo) se conecta ao AP falso e envia o hash da senha (geralmente MSCHAPv2) antes de verificar se o servidor RADIUS (o AP falso) é legítimo, permitindo a captura do hash para quebra offline.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**Validação Mútua (Certificados TLS):** Configurar clientes para validar o **certificado TLS/SSL** do servidor RADIUS. Se o certificado do AP falso não corresponder ao confiável, a conexão é interrompida.</li>
+                <li>**WIPS (Wireless Intrusion Prevention System):** Sistema de monitoramento ativo que detecta e neutraliza automaticamente APs não autorizados (Evil Twins).</li>
+            </ul>
+        </div>
+        <hr>
+
+        <h3>2.2 - Pentest em Aplicações Móveis (Armazenamento, Comunicação e Código)</h3>
+
+        <h4>Vulnerabilidades Mais Comuns em Apps</h4>
+        <p>Análise de segurança em três pilares: Armazenamento, Comunicação e Exposição de Segredos.</p>
+        <div class="tecnica-box">
+            <p><strong>Comunicação: Pinning e MITM</strong></p>
+            <p>A falta de **Certificate Pinning** permite que o atacante intercepte o tráfego HTTPS usando um proxy (como Burp Suite), pois o app aceita o certificado autoassinado do proxy. O Pinning força o app a confiar apenas em um conjunto específico de certificados, frustrando o ataque MITM.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**KeyStore/KeyChain:** Usar os armazenamentos criptografados nativos do sistema (iOS KeyChain, Android KeyStore) para persistir tokens e chaves, isolando-os do sistema de arquivos.</li>
+                <li>**Obfuscação Avançada:** Aplicar múltiplas camadas de ofuscação e *anti-tampering* no código para dificultar a engenharia reversa e a extração de chaves de API.</li>
+            </ul>
+        </div>
+        
+        <hr>
+
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 2: Infraestrutura Avançada</h3>
+            <ol>
+                <li>Qual protocolo de autenticação o Evil Twin tenta forçar para capturar o hash?</li>
+                <li>O que a ausência de **Validação Mútua** no EAP permite no ataque Evil Twin?</li>
+                <li>O que o **Certificate Pinning** protege contra em aplicações móveis?</li>
+                <li>Onde as credenciais devem ser armazenadas de forma segura em um dispositivo Android?</li>
+                <li>O que é um **WIPS**?</li>
+                <li>Por que o Pentest móvel começa com a **Engenharia Reversa** (decompilação)?</li>
+                <li>Qual é a vulnerabilidade de persistência de dados mais explorada em apps não criptografados?</li>
+                <li>O que é uma técnica de *anti-tampering*?</li>
+                <li>Qual o papel do servidor **RADIUS** em uma rede 802.1X?</li>
+                <li>O que significa MITM?</li>
+            </ol>
+        </div>
+
+        <div class="flashcards-section">
+            <h3>🧠 Flashcards Módulo 2: Termos Chave</h3>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual o papel do 802.1X?
+                <div class="flashcard-resposta">**Resposta:** Controle de acesso baseado em portas, usado para autenticação em redes Enterprise.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é o Armazenamento Inseguro?
+                <div class="flashcard-resposta">**Resposta:** Que outros aplicativos ou um atacante com acesso root/shell leiam dados confidenciais do app.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que significa MITM?
+                <div class="flashcard-resposta">**Resposta:** Man-in-the-Middle (Homem-no-Meio). O atacante intercepta a comunicação entre o cliente e o servidor.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é um SSID?
+                <div class="flashcard-resposta">**Resposta:** Service Set Identifier. É o nome da rede Wi-Fi.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é um APK?
+                <div class="flashcard-resposta">**Resposta:** Android Package Kit. O formato de arquivo de instalação para aplicativos Android.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Para que serve um servidor RADIUS?
+                <div class="flashcard-resposta">**Resposta:** Autenticação, Autorização e Contabilidade (AAA) de usuários em redes 802.1X.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **Obfuscação de Código**?
+                <div class="flashcard-resposta">**Resposta:** Técnicas para tornar o código binário mais difícil de ser compreendido via engenharia reversa.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual é o hash capturado no Evil Twin?
+                <div class="flashcard-resposta">**Resposta:** Geralmente o hash MSCHAPv2 (que pode ser quebrado offline).</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é a API Key em um app?
+                <div class="flashcard-resposta">**Resposta:** Uma chave de acesso que o app usa para se identificar e se comunicar com o backend do servidor.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual o maior risco em uma aplicação com Jailbreak?
+                <div class="flashcard-resposta">**Resposta:** Acesso total ao sistema de arquivos, ignorando permissões do sistema.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cloud">
+        <h2>Módulo 3: Pentest em Nuvem (AWS, Azure) e Containers ☁️</h2>
+        <hr>
+        
+        <h3>3.1 - Pentest em Nuvem (AWS, Azure): O Erro de Configuração</h3>
+
+        <h4>Ataque Detalhado: Tipos de Chaves, Assunção de Função e SSRF na Nuvem</h4>
+        <p>Ataque focado no IAM, explorando permissões e roubo de chaves temporárias.</p>
+        <div class="tecnica-box">
+            <p><strong>Nível Protocolo: IMDSv1 vs. IMDSv2 e `sts:AssumeRole`</strong></p>
+            <p>O atacante tenta um SSRF para roubar credenciais temporárias. O **IMDSv1** permitia isso com um simples GET. O **IMDSv2** exige uma requisição **PUT** para obter um token de sessão, seguido pelo GET com o token. A exploração de **`sts:AssumeRole`** com permissão ampla permite ao atacante mudar para uma Role de alto privilégio (ex: Admin) em outra conta ou no mesmo ambiente.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**IMDSv2:** Implementar e exigir o uso do IMDSv2 em todas as instâncias EC2 e VMs.</li>
+                <li>**Políticas de Fronteira (Permissions Boundaries):** Usar este recurso para limitar o conjunto máximo de permissões que qualquer entidade IAM pode ter, mesmo que sua política interna seja muito ampla.</li>
+                <li>**Auditoria `sts:AssumeRole`:** Monitorar o CloudTrail/Activity Log para qualquer uso da ação `AssumeRole` por identidades não esperadas.</li>
+            </ul>
+        </div>
+        <hr>
+
+        <h3>3.2 - Pentest em Containers e Kubernetes (K8s)</h3>
+
+        <h4>O Perigo do Container Breakout e o Token do Service Account</h4>
+        <p>O ataque visa quebrar o isolamento do kernel e explorar o sistema de autorização RBAC.</p>
+        <div class="tecnica-box">
+            <p><strong>Nível Protocolo: Service Account Token e Capacidades Linux</strong></p>
+            <p>Um **Container Breakout** é possível se o container tiver capacidades Linux elevadas (ex: `CAP_SYS_ADMIN`) ou se volumes sensíveis do host (ex: `/var/run/docker.sock`) forem mapeados. No K8s, o atacante usa o **Service Account Token (SAT)** montado para fazer requisições diretas ao K8s API Server (porta 6443), explorando falhas de RBAC para roubar Secrets.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**Pod Security Admission (PSA):** Aplicar o **Restricted Profile** para impor políticas de segurança de pod que impeçam containers de rodarem como root ou com capacidades estendidas.</li>
+                <li>**Modo Read-Only para SAT:** Desabilitar o automount do SAT (`automountServiceAccountToken: false`) e montar apenas onde necessário, com o mínimo de permissões possíveis.</li>
+                <li>**NetworkPolicy (Isolamento L4):** Aplicar políticas para isolar Pods, garantindo que o tráfego só ocorra entre serviços esperados, impedindo a varredura lateral após o comprometimento.</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 3: Nuvem e Containers</h3>
+            <ol>
+                <li>Qual é a diferença de segurança entre o IMDSv1 e o IMDSv2 (AWS)?</li>
+                <li>Qual ação do IAM o atacante usa para se mover entre diferentes perfis de privilégio?</li>
+                <li>O que são **Permissions Boundaries**?</li>
+                <li>Qual é o risco de mapear o volume `/var/run/docker.sock` em um container?</li>
+                <li>O que é um **SAT** (Service Account Token) no Kubernetes?</li>
+                <li>O que o **PSA (Pod Security Admission)** impõe nos Pods?</li>
+                <li>Qual porta o K8s API Server utiliza para comunicação?</li>
+                <li>Qual é a principal defesa contra o **Dependency Confusion**?</li>
+                <li>Qual ferramenta ajuda a auditar configurações de Nuvem continuamente?</li>
+                <li>O que a **NetworkPolicy** do K8s ajuda a mitigar?</li>
+            </ol>
+        </div>
+
+        <div class="flashcards-section">
+            <h3>🧠 Flashcards Módulo 3: Termos Chave</h3>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **IAM**?
+                <div class="flashcard-resposta">**Resposta:** Identity and Access Management. O serviço que gerencia quem pode acessar o quê na Nuvem (Usuários, Roles, Políticas).</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual o risco do **wildcard** (`*`) no IAM?
+                <div class="flashcard-resposta">**Resposta:** Concede permissão para todas as ações dentro de um serviço, violando o Mínimo Privilégio.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é um **Pod** no K8s?
+                <div class="flashcard-resposta">**Resposta:** A menor unidade de deploy no Kubernetes, que geralmente contém um ou mais containers.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que significa `sts:AssumeRole`?
+                <div class="flashcard-resposta">**Resposta:** Ação do IAM que permite a uma entidade assumir os privilégios de outra Role.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que o IMDSv2 exige para acesso?
+                <div class="flashcard-resposta">**Resposta:** Um token de sessão gerado por uma requisição PUT, que previne o roubo via SSRF simples.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **RBAC**?
+                <div class="flashcard-resposta">**Resposta:** Role-Based Access Control. O mecanismo de permissões usado no Kubernetes.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **CAP_SYS_ADMIN**?
+                <div class="flashcard-resposta">**Resposta:** Uma capacidade Linux elevada que concede privilégios de administrador de sistema no container, facilitando o breakout.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é a Metadados de Instância?
+                <div class="flashcard-resposta">**Resposta:** Um endpoint em uma máquina virtual de nuvem que pode expor credenciais temporárias ou informações confidenciais.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é o objetivo de um ataque de SSRF na Nuvem?
+                <div class="flashcard-resposta">**Resposta:** Acessar recursos internos do servidor, como o endpoint de Metadados.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual é a maior diferença na responsabilidade de segurança na Nuvem?
+                <div class="flashcard-resposta">**Resposta:** O provedor protege a Nuvem, e o cliente protege **na** Nuvem (dados e configurações).</div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="devsecops">
+        <h2>Módulo 4: DevSecOps e Ataques a CI/CD Pipelines ⚙️</h2>
+        <hr>
+        
+        <h3>4.1 - Ataques a CI/CD Pipelines: Comprometendo a Cadeia de Suprimentos</h3>
+
+        <h4>O Vetor Mais Eficiente para Persistência</h4>
+        <p>Ataque focado em manipular o processo de construção e implantação de software (Supply Chain).</p>
+        <div class="tecnica-box">
+            <p><strong>Nível Protocolo: Evasão de Secrets e Imutabilidade</strong></p>
+            <p>O atacante tenta injetar um comando que contorne a mascaragem de secrets em logs (ex: codificação base64 de variáveis de ambiente). O ataque de **Dependency Confusion** explora a confusão do gerenciador de pacotes entre repositórios públicos e privados. O artefato deve ser assinado digitalmente (Attestation) imediatamente após o build para garantir sua **imutabilidade**.</p>
+        </div>
+
+        <div class="defesa">
+            <strong>Estratégias de Defesa (Mitigação) Ultra-Avançada</strong>
+            <ul>
+                <li>**Secret Management Centralizado (Vault):** Injetar secrets em **arquivos temporários (volumes)** no sistema de arquivos do agente de build, em vez de variáveis de ambiente (mais fáceis de despejar).</li>
+                <li>**Segregação de Pipeline (Ambiente e Papel):** Implementar **Três Pipelines** (Dev, Staging, Prod) com contas de serviço (roles) que possuem permissões segregadas.</li>
+                <li>**SCA e Proveniência (SLSA):** Usar **Software Composition Analysis (SCA)** para auditar dependências. Garantir que o artefato tenha um registro de **proveniência (Attestation)** para provar sua autenticidade.</li>
+                <li>**Análise Estática de Pipelines (SAST):** Analisar os arquivos YAML/Jenkinsfile/GitLab CI como código para detectar comandos perigosos ou configurações inseguras.</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 4: DevSecOps e CI/CD</h3>
+            <ol>
+                <li>O que é um ataque de **Dependency Confusion**?</li>
+                <li>Qual é o objetivo da **Assinatura Digital de Artefatos** na pipeline?</li>
+                <li>Onde os secrets devem ser injetados para máxima segurança (em vez de variáveis de ambiente)?</li>
+                <li>O que significa o termo **Attestation** na cadeia de suprimentos?</li>
+                <li>O que a **Análise Estática de Pipelines (SAST)** verifica?</li>
+                <li>Qual é a principal vulnerabilidade de tokens de CI/CD que rodam com privilégios de `write`?</li>
+                <li>O que significa a sigla **CI/CD**?</li>
+                <li>O que o atacante faz para contornar a mascaragem de secrets nos logs?</li>
+                <li>Qual ferramenta ajuda a prevenir o uso de dependências vulneráveis?</li>
+                <li>Qual o nome do risco que envolve injetar código malicioso no software antes do deploy?</li>
+            </ol>
+        </div>
+
+        <div class="flashcards-section">
+            <h3>🧠 Flashcards Módulo 4: Termos Chave</h3>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **CI**?
+                <div class="flashcard-resposta">**Resposta:** Integração Contínua. Prática de mesclar as alterações de código na linha principal várias vezes ao dia.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **Dependency Confusion**?
+                <div class="flashcard-resposta">**Resposta:** Ataque que usa pacotes públicos com o mesmo nome de pacotes internos para injetar código malicioso.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **Attestation**?
+                <div class="flashcard-resposta">**Resposta:** O registro de proveniência que comprova como e onde um artefato de software foi construído.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual o risco de plugins de terceiros na pipeline?
+                <div class="flashcard-resposta">**Resposta:** Se o plugin tiver vulnerabilidades, ele pode ser explorado para comprometer toda a pipeline.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é **SCA**?
+                <div class="flashcard-resposta">**Resposta:** Software Composition Analysis. Análise de bibliotecas e dependências para vulnerabilidades.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual a técnica de evasão usada para despejar secrets dos logs?
+                <div class="flashcard-resposta">**Resposta:** Usar codificação (ex: Base64) para contornar a mascaragem automática da pipeline.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é o principal benefício do Secret Management Centralizado?
+                <div class="flashcard-resposta">**Resposta:** Injeção de tokens de curta duração (temporários), minimizando a exposição.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que é uma **Variável de Ambiente** na pipeline?
+                <div class="flashcard-resposta">**Resposta:** Variáveis usadas para armazenar informações ou credenciais que o processo de build/deploy precisa.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> O que significa **DevSecOps**?
+                <div class="flashcard-resposta">**Resposta:** Desenvolvedores, Segurança e Operações trabalhando juntos, integrando segurança em todas as fases da pipeline.</div>
+            </div>
+            <div class="flashcard">
+                <strong>Pergunta:</strong> Qual é a defesa mais eficaz contra a exposição de Secrets na pipeline?
+                <div class="flashcard-resposta">**Resposta:** O uso de ferramentas de **Secret Management** e injeção por volume.</div>
+            </div>
+        </div>
+    </section>
+
+    </main>
+
+    <footer>
+        <p>🚀 Curso de Pentest Avançado: Máxima Profundidade Técnica. Sucesso para Márcia Lopes.</p>
+    </footer>
+
+</body>
+</html>
+
